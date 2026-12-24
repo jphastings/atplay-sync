@@ -10,6 +10,7 @@ import (
 	"time"
 
 	appdb "github.com/jphastings/game-status/internal/db"
+	"github.com/jphastings/game-status/internal/gamelink"
 )
 
 type Reconciler struct {
@@ -143,7 +144,7 @@ func ComputeDesired(ctx context.Context, conn *sql.DB, resolver GameResolver, di
 		}
 		status := ActorStatus{
 			Type: "games.atmosphere.status", Game: game.URI,
-			Embed:     &Embed{Type: "app.bsky.embed.external", External: EmbedExternal{URI: game.PageURL, Title: game.Name, Description: game.Summary}},
+			Embed:     &Embed{Type: "app.bsky.embed.external", External: EmbedExternal{URI: gamelink.URL(gamelink.Default, *game), Title: game.Name, Description: game.Summary}},
 			CreatedAt: row.StartedAt.UTC().Format(time.RFC3339),
 			StaleAt:   now.Add(staleBuffer).UTC().Format(time.RFC3339),
 			Via:       ViaClientName,

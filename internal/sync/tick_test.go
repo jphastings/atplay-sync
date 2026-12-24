@@ -98,7 +98,7 @@ func TestRunTick_PlayingResolvableGame_WritesStatus(t *testing.T) {
 
 	steamAPI := fakeSteamAPI{summaries: map[string]steam.PlayerSummary{"765": {SteamID: "765", GameID: "271590"}}}
 	resolver := fakeResolver{games: map[string]*appdb.CachedGame{
-		"271590": {URI: "at://cartridge/games.gamesgamesgamesgames.game/gta5", PageURL: "https://cartridge.dev/game/gta5", Name: "GTA V", Summary: "An open world game."},
+		"271590": {URI: "at://cartridge/games.gamesgamesgamesgames.game/gta5", Slug: "gta5", Name: "GTA V", Summary: "An open world game."},
 	}}
 	writer := &fakeWriter{}
 

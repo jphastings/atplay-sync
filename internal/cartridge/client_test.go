@@ -25,6 +25,7 @@ func TestGetGameBySteamID_SendsClientKeyAndSteamIDCachesResult(t *testing.T) {
 			"game": map[string]any{
 				"uri":  "at://did:plc:cartridge/games.gamesgamesgamesgames.game/gta5",
 				"name": "Grand Theft Auto V", "summary": "An open world game.", "slug": "grand-theft-auto-v",
+				"externalIds": map[string]any{"igdb": "1020", "steam": "271590"},
 			},
 		})
 	}))
@@ -42,12 +43,16 @@ func TestGetGameBySteamID_SendsClientKeyAndSteamIDCachesResult(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetGameBySteamID: %v", err)
 	}
-	if got == nil || got.Name != "Grand Theft Auto V" || got.PageURL != "https://cartridge.dev/game/grand-theft-auto-v" {
+	if got == nil || got.Name != "Grand Theft Auto V" || got.Slug != "grand-theft-auto-v" || got.IGDBID != "1020" || got.SteamID != "271590" {
 		t.Fatalf("got %+v", got)
 	}
 
-	if _, err := c.GetGameBySteamID(context.Background(), "271590"); err != nil {
+	cached, err := c.GetGameBySteamID(context.Background(), "271590")
+	if err != nil {
 		t.Fatalf("second GetGameBySteamID: %v", err)
+	}
+	if cached == nil || cached.Slug != "grand-theft-auto-v" || cached.IGDBID != "1020" || cached.SteamID != "271590" {
+		t.Fatalf("cached got %+v", cached)
 	}
 	if calls != 1 {
 		t.Fatalf("calls = %d, want 1 (second call should hit the cache)", calls)

@@ -25,10 +25,13 @@ func New(host, clientKey string, conn *sql.DB) *Client {
 
 type getGameOutput struct {
 	Game struct {
-		URI     string `json:"uri"`
-		Name    string `json:"name"`
-		Summary string `json:"summary"`
-		Slug    string `json:"slug"`
+		URI         string `json:"uri"`
+		Name        string `json:"name"`
+		Summary     string `json:"summary"`
+		Slug        string `json:"slug"`
+		ExternalIDs struct {
+			IGDB string `json:"igdb"`
+		} `json:"externalIds"`
 	} `json:"game"`
 }
 
@@ -47,16 +50,9 @@ func (c *Client) GetGameBySteamID(ctx context.Context, steamAppID string) (*appd
 		return nil, nil // not resolvable — caller skips the write this tick (spec)
 	}
 
-	game := appdb.CachedGame{URI: out.Game.URI, PageURL: PageURL(out.Game.Slug), Name: out.Game.Name, Summary: out.Game.Summary}
+	game := appdb.CachedGame{URI: out.Game.URI, Slug: out.Game.Slug, IGDBID: out.Game.ExternalIDs.IGDB, SteamID: steamAppID, Name: out.Game.Name, Summary: out.Game.Summary}
 	if err := appdb.SetCachedGame(ctx, c.Conn, steamAppID, game); err != nil {
 		return nil, err
 	}
 	return &game, nil
-}
-
-// PageURL is cartridge.dev's web page for a game. Route confirmed from
-// gamesgamesgamesgamesgames/cartridge's src/app/(site)/game/[slug]/page.tsx —
-// the (site) route group doesn't appear in the URL.
-func PageURL(slug string) string {
-	return "https://cartridge.dev/game/" + slug
 }

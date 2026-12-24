@@ -521,7 +521,7 @@ func TestComputeDesired_SameGameTwoSources_MatchedAndSynced(t *testing.T) {
 	}
 	// Both understand the game; only the higher-priority one is publishing.
 	want := map[SourceOutcome]bool{
-		{Source: appdb.SteamSource, Status: OutcomeSynced, GameName: "Dota 2"}:   true,
+		{Source: appdb.SteamSource, Status: OutcomeSynced, GameName: "Dota 2"}:    true,
 		{Source: appdb.DiscordSource, Status: OutcomeMatched, GameName: "Dota 2"}: true,
 	}
 	if len(outcomes) != 2 || !want[outcomes[0]] || !want[outcomes[1]] {
@@ -545,5 +545,30 @@ func TestComputeDesired_DisabledSource_AbsentFromOutcomes(t *testing.T) {
 	// — that's the difference between no dot and an offline dot.
 	if len(outcomes) != 0 {
 		t.Fatalf("got %+v, want none — a disabled source is hidden entirely", outcomes)
+	}
+}
+
+func TestReconcile_EmbedLinksToCartridgeByDefault(t *testing.T) {
+	ctx := context.Background()
+	conn := openTestDB(t)
+	did := "did:plc:a"
+	appdb.UpsertUser(ctx, conn, did)
+	appdb.SetEnabled(ctx, conn, did, appdb.SteamSource, true)
+	appdb.SetSessionStart(ctx, conn, did, appdb.SteamSource, "570", time.Now())
+
+	resolver := fakeResolver{games: map[string]*appdb.CachedGame{
+		"570": {URI: "at://cartridge/games.gamesgamesgamesgames.game/dota2", Slug: "dota-2", IGDBID: "2963", SteamID: "570", Name: "Dota 2"},
+	}}
+	writer := &fakeWriter{}
+	r := &Reconciler{Conn: conn, Resolver: resolver, Writer: writer}
+
+	if err := r.Reconcile(ctx, did, time.Now()); err != nil {
+		t.Fatalf("Reconcile: %v", err)
+	}
+	if len(writer.puts) != 1 {
+		t.Fatalf("puts = %+v, want one", writer.puts)
+	}
+	if got, want := writer.puts[0].status.Embed.External.URI, "https://cartridge.dev/game/dota-2"; got != want {
+		t.Fatalf("embed URI = %q, want %q", got, want)
 	}
 }
