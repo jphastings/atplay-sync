@@ -20,7 +20,7 @@ type Destination struct {
 
 func pathOf(base, suffix string, id func(appdb.CachedGame) string) func(appdb.CachedGame) string {
 	return func(g appdb.CachedGame) string {
-		if id(g) == "" {
+		if v := id(g); v == "" || v == "." || v == ".." {
 			return ""
 		}
 		return base + url.PathEscape(id(g)) + suffix
@@ -34,6 +34,8 @@ func steam(g appdb.CachedGame) string { return g.SteamID }
 // Destinations are in display order; the first is the default.
 var Destinations = []Destination{
 	{"cartridge", "Cartridge", pathOf("https://cartridge.dev/game/", "", slug)},
+	// Postgame is keyed by IGDB id; Steam ids collide (postgame.at/games/620
+	// is a different game).
 	{"postgame", "Postgame", pathOf("https://postgame.at/games/", "", igdb)},
 	{"popfeed", "Popfeed", pathOf("https://popfeed.social/video_game/", "", slug)},
 	{"backloggd", "Backloggd", pathOf("https://backloggd.com/games/", "/", slug)},
@@ -44,8 +46,9 @@ func Valid(id string) bool {
 	return slices.ContainsFunc(Destinations, func(d Destination) bool { return d.ID == id })
 }
 
-// URL is the page for g on the given destination, or Cartridge's page if the
-// id is unknown or g lacks what that destination needs.
+// URL is the page for g on the given destination. If the id is unknown or g
+// lacks what that destination needs, Cartridge's page, then the Steam store
+// page, are the fallbacks.
 func URL(id string, g appdb.CachedGame) string {
 	for _, d := range Destinations {
 		if d.ID == id {
@@ -54,5 +57,8 @@ func URL(id string, g appdb.CachedGame) string {
 			}
 		}
 	}
-	return Destinations[0].page(g)
+	if u := Destinations[0].page(g); u != "" {
+		return u
+	}
+	return Destinations[len(Destinations)-1].page(g)
 }

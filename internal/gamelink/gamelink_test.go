@@ -24,6 +24,9 @@ func TestURL(t *testing.T) {
 		{"steam", appdb.CachedGame{Slug: "portal-2", IGDBID: "72"}, cartridge},      // no Steam id
 		{"", portal, cartridge},
 		{"respawn", portal, cartridge},
+		{"popfeed", appdb.CachedGame{SteamID: "620"}, "https://store.steampowered.com/app/620"},
+		{"cartridge", appdb.CachedGame{SteamID: "620"}, "https://store.steampowered.com/app/620"},
+		{"backloggd", appdb.CachedGame{Slug: "..", SteamID: "620"}, "https://store.steampowered.com/app/620"},
 		{"cartridge", appdb.CachedGame{Slug: "a/b?c#d e"}, "https://cartridge.dev/game/a%2Fb%3Fc%23d%20e"},
 	}
 	for _, c := range cases {

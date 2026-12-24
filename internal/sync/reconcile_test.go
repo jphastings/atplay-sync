@@ -598,29 +598,3 @@ func TestReconcile_EmbedFollowsUsersGameLink(t *testing.T) {
 		t.Fatalf("embed URI = %q, want %q", got, want)
 	}
 }
-
-func TestReconcile_GameLinkFallsBackWhenIDMissing(t *testing.T) {
-	ctx := context.Background()
-	conn := openTestDB(t)
-	did := "did:plc:a"
-	appdb.UpsertUser(ctx, conn, did)
-	appdb.SetGameLink(ctx, conn, did, "postgame")
-	appdb.SetEnabled(ctx, conn, did, appdb.SteamSource, true)
-	appdb.SetSessionStart(ctx, conn, did, appdb.SteamSource, "570", time.Now())
-
-	resolver := fakeResolver{games: map[string]*appdb.CachedGame{
-		"570": {URI: "at://cartridge/games.gamesgamesgamesgames.game/dota2", Slug: "dota-2", SteamID: "570", Name: "Dota 2"},
-	}}
-	writer := &fakeWriter{}
-	r := &Reconciler{Conn: conn, Resolver: resolver, Writer: writer}
-
-	if err := r.Reconcile(ctx, did, time.Now()); err != nil {
-		t.Fatalf("Reconcile: %v", err)
-	}
-	if len(writer.puts) != 1 {
-		t.Fatalf("puts = %+v, want one", writer.puts)
-	}
-	if got, want := writer.puts[0].status.Embed.External.URI, "https://cartridge.dev/game/dota-2"; got != want {
-		t.Fatalf("embed URI = %q, want %q", got, want)
-	}
-}
