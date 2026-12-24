@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/jphastings/game-status/internal/db"
+	"github.com/jphastings/game-status/internal/gamelink"
 )
 
 type MeHandler struct {
@@ -14,15 +15,17 @@ type MeHandler struct {
 }
 
 type meResponse struct {
-	DID              string   `json:"did"`
-	SteamSubject     *string  `json:"steamSubject,omitempty"`
-	SteamDisplay     *string  `json:"steamDisplayName,omitempty"`
-	SteamEnabled     bool     `json:"steamEnabled"`
-	DiscordSubject   *string  `json:"discordSubject,omitempty"`
-	DiscordDisplay   *string  `json:"discordDisplayName,omitempty"`
-	DiscordEnabled   bool     `json:"discordEnabled"`
-	SourceOrder      []string `json:"sourceOrder"` // enabled AND disabled sources, priority order — frontend appends disabled ones after enabled
-	DiscordInviteURL string   `json:"discordInviteUrl"`
+	DID              string                 `json:"did"`
+	SteamSubject     *string                `json:"steamSubject,omitempty"`
+	SteamDisplay     *string                `json:"steamDisplayName,omitempty"`
+	SteamEnabled     bool                   `json:"steamEnabled"`
+	DiscordSubject   *string                `json:"discordSubject,omitempty"`
+	DiscordDisplay   *string                `json:"discordDisplayName,omitempty"`
+	DiscordEnabled   bool                   `json:"discordEnabled"`
+	SourceOrder      []string               `json:"sourceOrder"` // enabled AND disabled sources, priority order — frontend appends disabled ones after enabled
+	DiscordInviteURL string                 `json:"discordInviteUrl"`
+	GameLink         string                 `json:"gameLink"`
+	GameLinks        []gamelink.Destination `json:"gameLinks"`
 }
 
 // Live status isn't included here — the frontend reads every live
@@ -80,6 +83,16 @@ func (h *MeHandler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 	resp.SourceOrder = sourceOrder
 	resp.DiscordInviteURL = h.DiscordInviteURL
+
+	resp.GameLink, err = db.GetGameLink(r.Context(), h.Conn, did)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if !gamelink.Valid(resp.GameLink) {
+		resp.GameLink = gamelink.Default
+	}
+	resp.GameLinks = gamelink.Destinations
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)

@@ -8,6 +8,8 @@ export interface Me {
   discordEnabled: boolean
   sourceOrder: string[] | null
   discordInviteUrl: string
+  gameLink: string
+  gameLinks: { id: string; label: string }[]
 }
 
 export async function getMe(): Promise<Me | null> {
@@ -46,4 +48,11 @@ export async function setSourceOrder(order: string[]): Promise<void> {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order }),
   })
   if (!res.ok) throw new Error(`POST /api/sync/order: ${res.status}`)
+}
+
+export async function setGameLink(gameLink: string): Promise<void> {
+  const res = await fetch('/api/sync/game-link', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gameLink }),
+  })
+  if (!res.ok) throw new Error(`POST /api/sync/game-link: ${res.status}`)
 }

@@ -1,5 +1,5 @@
 // web/src/state.svelte.ts
-import { getMe, recheckClaim, setSteamEnabled, recheckDiscordClaim, setDiscordEnabled, setSourceOrder, type Me } from './api'
+import { getMe, recheckClaim, setSteamEnabled, recheckDiscordClaim, setDiscordEnabled, setSourceOrder, setGameLink, type Me } from './api'
 import { resolveLiveStatuses, resolveHandle, type LiveStatus } from './atproto'
 import { mockMe, mockLiveStatuses } from './devmock'
 import type { SourceOutcome } from './synclive'
@@ -150,4 +150,16 @@ export function reorderSources(order: Source[]): void {
   if (!me) return
   me.sourceOrder = order
   setSourceOrder(order).catch(() => { })
+}
+
+export async function chooseGameLink(id: string): Promise<boolean> {
+  const me = appState.me
+  if (!me) return false
+  try {
+    await setGameLink(id)
+  } catch {
+    return false
+  }
+  me.gameLink = id
+  return true
 }

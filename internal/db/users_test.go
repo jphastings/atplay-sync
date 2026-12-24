@@ -58,3 +58,19 @@ func mustUpsertUser(t *testing.T, conn *sql.DB, did string) {
 		t.Fatalf("UpsertUser(%s): %v", did, err)
 	}
 }
+
+func TestGameLink_DefaultsToCartridgeAndPersists(t *testing.T) {
+	ctx := context.Background()
+	conn := openTestDB(t)
+	UpsertUser(ctx, conn, "did:plc:a")
+
+	if got, _ := GetGameLink(ctx, conn, "did:plc:a"); got != "cartridge" {
+		t.Fatalf("default = %q, want cartridge", got)
+	}
+	if err := SetGameLink(ctx, conn, "did:plc:a", "postgame"); err != nil {
+		t.Fatalf("SetGameLink: %v", err)
+	}
+	if got, _ := GetGameLink(ctx, conn, "did:plc:a"); got != "postgame" {
+		t.Fatalf("got %q, want postgame", got)
+	}
+}

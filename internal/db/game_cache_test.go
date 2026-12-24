@@ -11,7 +11,8 @@ func TestSetCachedGame_RoundTrip(t *testing.T) {
 
 	game := CachedGame{
 		URI:     "at://did:plc:repo/games.gamesgamesgames/game/123",
-		PageURL: "https://cartridge.dev/games/123",
+		Slug:    "test-game",
+		IGDBID:  "123",
 		Name:    "Test Game",
 		Summary: "A test game",
 	}
@@ -27,8 +28,11 @@ func TestSetCachedGame_RoundTrip(t *testing.T) {
 	if g == nil {
 		t.Fatalf("got nil, want CachedGame")
 	}
-	if g.URI != game.URI || g.PageURL != game.PageURL || g.Name != game.Name || g.Summary != game.Summary {
+	if g.URI != game.URI || g.Slug != game.Slug || g.IGDBID != game.IGDBID || g.Name != game.Name || g.Summary != game.Summary {
 		t.Fatalf("got %+v, want %+v", g, game)
+	}
+	if g.SteamID != "76561198000000000" {
+		t.Fatalf("SteamID = %q, want the cache key", g.SteamID)
 	}
 }
 
