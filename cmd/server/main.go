@@ -224,6 +224,7 @@ func main() {
 
 	syncHandlers := &api.SyncHandlers{Conn: conn, Reconciler: reconciler}
 	mux.HandleFunc("POST /api/sync/order", oauthHandlers.RequireAuth(syncHandlers.SetOrder))
+	mux.HandleFunc("POST /api/sync/game-link", oauthHandlers.RequireAuth(syncHandlers.SetGameLink))
 
 	liveHandlers := &api.LiveHandlers{Conn: conn, Resolver: cartridgeClient, Hub: liveHub}
 	mux.HandleFunc("GET /api/sync/live", oauthHandlers.RequireAuth(liveHandlers.Serve))

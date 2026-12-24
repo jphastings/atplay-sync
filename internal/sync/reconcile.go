@@ -105,6 +105,11 @@ func ComputeDesired(ctx context.Context, conn *sql.DB, resolver GameResolver, di
 		return nil, nil, err
 	}
 
+	link, err := appdb.GetGameLink(ctx, conn, did)
+	if err != nil {
+		return nil, nil, err
+	}
+
 	desired := map[string]ActorStatus{}
 	var outcomes []SourceOutcome
 	for _, source := range sources {
@@ -144,7 +149,7 @@ func ComputeDesired(ctx context.Context, conn *sql.DB, resolver GameResolver, di
 		}
 		status := ActorStatus{
 			Type: "games.atmosphere.status", Game: game.URI,
-			Embed:     &Embed{Type: "app.bsky.embed.external", External: EmbedExternal{URI: gamelink.URL(gamelink.Default, *game), Title: game.Name, Description: game.Summary}},
+			Embed:     &Embed{Type: "app.bsky.embed.external", External: EmbedExternal{URI: gamelink.URL(link, *game), Title: game.Name, Description: game.Summary}},
 			CreatedAt: row.StartedAt.UTC().Format(time.RFC3339),
 			StaleAt:   now.Add(staleBuffer).UTC().Format(time.RFC3339),
 			Via:       ViaClientName,
