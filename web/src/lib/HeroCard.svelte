@@ -31,7 +31,13 @@
   {/if}
   <div class="hero-body">
     <p class="hero-eyebrow"><span class="live-dot"></span> Live</p>
-    <h2 class="hero-title">{status.title}</h2>
+    <h2 class="hero-title">
+      {#if status.pageURL.startsWith('https://')}
+        <a href={status.pageURL} target="_blank" rel="noopener noreferrer">{status.title}</a>
+      {:else}
+        {status.title}
+      {/if}
+    </h2>
     <p class="hero-meta">since {timeAgo(status.createdAt)}</p>
     {#if status.via && status.via !== location.hostname}
       <p class="hero-via">{status.via}</p>

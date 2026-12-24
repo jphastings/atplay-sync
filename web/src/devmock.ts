@@ -5,25 +5,33 @@
 import type { Me } from './api'
 import type { LiveStatus } from './atproto'
 
+const GAME_LINKS = [
+  { id: 'cartridge', label: 'Cartridge' },
+  { id: 'postgame', label: 'Postgame' },
+  { id: 'popfeed', label: 'Popfeed' },
+  { id: 'backloggd', label: 'Backloggd' },
+  { id: 'steam', label: 'Steam store' },
+]
+
 const FIXTURES: Record<string, { me: Me | null; live: LiveStatus[] | 'error' }> = {
   'signed-out': { me: null, live: [] },
   'no-claim': {
     me: {
-      did: 'did:plc:mockuser', steamEnabled: false, discordEnabled: false, sourceOrder: ['steam', 'discord'],
+      did: 'did:plc:mockuser', gameLink: 'cartridge', gameLinks: GAME_LINKS, steamEnabled: false, discordEnabled: false, sourceOrder: ['steam', 'discord'],
       discordInviteUrl: 'https://discord.gg/example',
     },
     live: [],
   },
   idle: {
     me: {
-      did: 'did:plc:mockuser', steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
+      did: 'did:plc:mockuser', gameLink: 'cartridge', gameLinks: GAME_LINKS, steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
       discordEnabled: false, sourceOrder: ['steam', 'discord'], discordInviteUrl: 'https://discord.gg/example',
     },
     live: [],
   },
   playing: {
     me: {
-      did: 'did:plc:mockuser', steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
+      did: 'did:plc:mockuser', gameLink: 'cartridge', gameLinks: GAME_LINKS, steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
       discordEnabled: false, sourceOrder: ['steam', 'discord'], discordInviteUrl: 'https://discord.gg/example',
     },
     live: [{
@@ -37,14 +45,14 @@ const FIXTURES: Record<string, { me: Me | null; live: LiveStatus[] | 'error' }> 
   },
   error: {
     me: {
-      did: 'did:plc:mockuser', steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
+      did: 'did:plc:mockuser', gameLink: 'cartridge', gameLinks: GAME_LINKS, steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
       discordEnabled: false, sourceOrder: ['steam', 'discord'], discordInviteUrl: 'https://discord.gg/example',
     },
     live: 'error',
   },
   'both-sources': {
     me: {
-      did: 'did:plc:mockuser',
+      did: 'did:plc:mockuser', gameLink: 'cartridge', gameLinks: GAME_LINKS,
       steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
       discordSubject: '690973862245957683', discordDisplayName: 'byjp', discordEnabled: true,
       sourceOrder: ['discord', 'steam'], discordInviteUrl: 'https://discord.gg/example',
@@ -60,7 +68,7 @@ const FIXTURES: Record<string, { me: Me | null; live: LiveStatus[] | 'error' }> 
   },
   'mixed-enabled': {
     me: {
-      did: 'did:plc:mockuser',
+      did: 'did:plc:mockuser', gameLink: 'cartridge', gameLinks: GAME_LINKS,
       steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
       discordSubject: '690973862245957683', discordDisplayName: 'byjp', discordEnabled: false,
       sourceOrder: ['steam', 'discord'], discordInviteUrl: 'https://discord.gg/example',
@@ -69,7 +77,7 @@ const FIXTURES: Record<string, { me: Me | null; live: LiveStatus[] | 'error' }> 
   },
   'multi-game': {
     me: {
-      did: 'did:plc:mockuser',
+      did: 'did:plc:mockuser', gameLink: 'cartridge', gameLinks: GAME_LINKS,
       steamSubject: '76561197994000231', steamDisplayName: 'JP', steamEnabled: true,
       discordSubject: '690973862245957683', discordDisplayName: 'byjp', discordEnabled: true,
       sourceOrder: ['steam', 'discord'], discordInviteUrl: 'https://discord.gg/example',
