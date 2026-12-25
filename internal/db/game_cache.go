@@ -7,9 +7,9 @@ import (
 )
 
 // CachedGame's URI is the games.gamesgamesgamesgames.game record's own
-// AT-URI (goes in the status record's `game` field). Slug, IGDBID and SteamID
-// are what gamelink builds the embed's external.uri from. SteamID is the
-// cache key, not a stored column.
+// AT-URI (goes in the status record's `game` field). Its rkey, Slug, IGDBID and
+// SteamID are what gamelink builds the embed's external.uri from. SteamID is
+// the cache key, not a stored column.
 type CachedGame struct {
 	URI     string
 	Slug    string

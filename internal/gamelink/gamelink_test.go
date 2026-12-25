@@ -8,7 +8,7 @@ import (
 )
 
 func TestURL(t *testing.T) {
-	portal := appdb.CachedGame{Slug: "portal-2", IGDBID: "72", SteamID: "620"}
+	portal := appdb.CachedGame{URI: "at://did:web:gamesgamesgamesgames.games/games.gamesgamesgamesgames.game/3mghbbtqe7n2d", Slug: "portal-2", IGDBID: "72", SteamID: "620"}
 	cartridge := "https://cartridge.dev/game/portal-2"
 	cases := []struct {
 		id   string
@@ -18,10 +18,12 @@ func TestURL(t *testing.T) {
 		{"cartridge", portal, cartridge},
 		{"postgame", portal, "https://postgame.at/games/72"},
 		{"popfeed", portal, "https://popfeed.social/video_game/portal-2"},
+		{"atmosphere", portal, "https://atmosphere.games/sync/3mghbbtqe7n2d"},
 		{"backloggd", portal, "https://backloggd.com/games/portal-2/"},
 		{"steam", portal, "https://store.steampowered.com/app/620"},
 		{"postgame", appdb.CachedGame{Slug: "portal-2", SteamID: "620"}, cartridge}, // no IGDB id
 		{"steam", appdb.CachedGame{Slug: "portal-2", IGDBID: "72"}, cartridge},      // no Steam id
+		{"atmosphere", appdb.CachedGame{Slug: "portal-2"}, cartridge},               // no record URI
 		{"", portal, cartridge},
 		{"respawn", portal, cartridge},
 		{"popfeed", appdb.CachedGame{SteamID: "620"}, "https://store.steampowered.com/app/620"},
@@ -43,7 +45,7 @@ func TestDestinations_OrderAndDefault(t *testing.T) {
 	for _, d := range Destinations {
 		ids = append(ids, d.ID)
 	}
-	if want := []string{"cartridge", "postgame", "popfeed", "backloggd", "steam"}; !slices.Equal(ids, want) {
+	if want := []string{"cartridge", "postgame", "popfeed", "atmosphere", "backloggd", "steam"}; !slices.Equal(ids, want) {
 		t.Fatalf("ids = %v, want %v", ids, want)
 	}
 	if Destinations[0].ID != Default {

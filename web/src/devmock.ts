@@ -9,6 +9,7 @@ const GAME_LINKS = [
   { id: 'cartridge', label: 'Cartridge' },
   { id: 'postgame', label: 'Postgame' },
   { id: 'popfeed', label: 'Popfeed' },
+  { id: 'atmosphere', label: 'ATmosphere Games' },
   { id: 'backloggd', label: 'Backloggd' },
   { id: 'steam', label: 'Steam store' },
 ]
