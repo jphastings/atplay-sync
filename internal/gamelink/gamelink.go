@@ -3,6 +3,7 @@ package gamelink
 
 import (
 	"net/url"
+	"path"
 	"slices"
 
 	appdb "github.com/jphastings/game-status/internal/db"
@@ -31,6 +32,9 @@ func slug(g appdb.CachedGame) string  { return g.Slug }
 func igdb(g appdb.CachedGame) string  { return g.IGDBID }
 func steam(g appdb.CachedGame) string { return g.SteamID }
 
+// path.Base("") is ".", which pathOf rejects.
+func rkey(g appdb.CachedGame) string { return path.Base(g.URI) }
+
 // Destinations are in display order; the first is the default.
 var Destinations = []Destination{
 	{"cartridge", "Cartridge", pathOf("https://cartridge.dev/game/", "", slug)},
@@ -38,6 +42,7 @@ var Destinations = []Destination{
 	// is a different game).
 	{"postgame", "Postgame", pathOf("https://postgame.at/games/", "", igdb)},
 	{"popfeed", "Popfeed", pathOf("https://popfeed.social/video_game/", "", slug)},
+	{"atmosphere", "ATmosphere Games", pathOf("https://atmosphere.games/sync/", "", rkey)},
 	{"backloggd", "Backloggd", pathOf("https://backloggd.com/games/", "/", slug)},
 	{"steam", "Steam store", pathOf("https://store.steampowered.com/app/", "", steam)},
 }

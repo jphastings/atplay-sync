@@ -76,7 +76,7 @@ func TestMeHandler_ReturnsGameLinkAndDestinations(t *testing.T) {
 		}
 		ids = append(ids, d.ID)
 	}
-	if want := []string{"cartridge", "postgame", "popfeed", "backloggd", "steam"}; !reflect.DeepEqual(ids, want) {
+	if want := []string{"cartridge", "postgame", "popfeed", "atmosphere", "backloggd", "steam"}; !reflect.DeepEqual(ids, want) {
 		t.Fatalf("ids = %v, want %v", ids, want)
 	}
 }
